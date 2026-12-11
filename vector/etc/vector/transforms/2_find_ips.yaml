@@ -1,0 +1,34 @@
+# FIND IPs using Lua script
+
+type: lua
+inputs:
+  - 1_general_deduper
+version: "2"
+search_dirs:
+  - "/usr/local/lib/luarocks/rocks-5.4"
+hooks:
+  init: |-
+    function (emit)
+
+      function find_ipv4(input)
+        local ipv4_regex = "%d%d?%d?%.%d%d?%d?%.%d%d?%d?%.%d%d?%d?"
+        return string.gmatch(input, ipv4_regex)
+      end
+
+    end
+  process: |-
+    function (event, emit)
+
+      original_message = event.log.message
+      for ip in find_ipv4(event.log.message) do
+        event.log.message = {}
+        event.log.message.infra_id = event.log.infra_id
+        event.log.message.timestamp = os.date()
+        event.log.message.ip = ip
+        event.log.message.original_message = original_message
+        print("original IPv4 message", original_message)
+        print("emiting IPv4 event", ip)
+        emit(event)
+      end
+
+    end

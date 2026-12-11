@@ -1,0 +1,12 @@
+# an example of how to collect Syslog logs
+# see: https://vector.dev/docs/reference/configuration/sources/syslog/
+
+type: syslog
+address: my.syslog.local:9000
+# possible values: tcp, udp, unix
+mode: tcp
+# set the path when mode=unix
+#path: /path/to/socket
+# set the network origin when mode=tcp
+#permit_origin:
+#  - 192.168.0.0/16

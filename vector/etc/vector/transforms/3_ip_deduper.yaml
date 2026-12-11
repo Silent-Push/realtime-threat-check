@@ -1,0 +1,11 @@
+# IP Deduper with cache
+
+type: dedupe
+inputs:
+  - 2_find_ips
+cache:
+  num_events: 1000
+time_settings:
+  max_age_ms: 86400000  # 1 day
+fields:
+  match: ["message.ip"]

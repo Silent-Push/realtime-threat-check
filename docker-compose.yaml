@@ -1,0 +1,49 @@
+services:
+  vector:
+    container_name: "vector"
+    hostname: "vector"
+    build:
+      context: "./vector"
+    command: "--config-dir /etc/vector"
+    env_file:
+      - "./.env"
+    environment:
+      # Vector 0.57+ no longer expands ${VAR} in config files unless this is set,
+      # the pipeline needs it for THREATCHECK_KEY, TYPE, RBL_SERVER (and webhook sinks)
+      VECTOR_DANGEROUSLY_ALLOW_ENV_VAR_INTERPOLATION: "true"
+    depends_on: ["app"]
+    volumes:
+      - "./vector/network_traffic_logs/:/network_traffic_logs/"
+      # Vector state: read checkpoints + hits survive rebuilds (`docker compose down -v` deletes it)
+      - "vector_data:/var/lib/vector"
+    # no published ports: Vector API (8686, gRPC for vector top) and metrics (9598, read by
+    # the app's /api/metrics) are reachable only from the spmonitor network
+    networks:
+      spmonitor:
+  app:
+    container_name: "App"
+    hostname: "app"
+    build:
+      context: "./app"
+      args:  # VITE_* are compiled into the React build, never put secrets here
+        VITE_SILENTPUSH_BASE_URL: "${VITE_SILENTPUSH_BASE_URL}"
+        VITE_REACT_APP_ENV: "${VITE_REACT_APP_ENV:-production}"
+    env_file:
+      - "./.env"
+    ports:
+      # Dashboard + API + live events, password protected (DASHBOARD_PASSWORD).
+      # Localhost only by default, set BIND_ADDR=0.0.0.0 in .env to expose it on the LAN
+      - "${BIND_ADDR:-127.0.0.1}:3003:3003"
+    # Vector ingest websocket (8080) stays on the internal network, not published
+    volumes:
+      - "./app/db/:/src/db/"
+    networks:
+      spmonitor:
+
+networks:
+  spmonitor:
+    name: spmonitor
+    driver: bridge
+
+volumes:
+  vector_data:

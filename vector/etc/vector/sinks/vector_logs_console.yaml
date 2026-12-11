@@ -1,0 +1,6 @@
+# Vector internal logs, useful for debugging
+type: console
+inputs:
+  - vector_logs
+encoding:
+  codec: text

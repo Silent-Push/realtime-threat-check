@@ -1,0 +1,22 @@
+# An Elasticsearch Webhook, the following environment variables need to be added in .env file:
+#  - ELASTICSEARCH_USERNAME
+#  - ELASTICSEARCH_PASSWORD
+# see: https://vector.dev/docs/reference/configuration/sinks/elasticsearch
+
+type: elasticsearch
+inputs:
+  - 5_threat_check
+api_version: auto
+doc_type: _doc
+# make sure to change the value below
+endpoints:
+  - http://my.elasticsearch.local:9000
+auth:
+  - strategy: "basic"
+  - user: "${ELASTICSEARCH_USERNAME}"
+  - password: "${ELASTICSEARCH_PASSWORD}"
+id_key: id
+opensearch_service_type: managed
+pipeline: silent-push-threat-check
+query:
+  X-Powered-By: SilentPush

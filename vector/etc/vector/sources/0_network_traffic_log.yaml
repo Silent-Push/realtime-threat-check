@@ -1,0 +1,9 @@
+# this is the start of the pipeline, for each line of this file, triggers a message
+
+type: file
+include:
+  - "/network_traffic_logs/*"
+#    decoding:
+#      codec: vrl
+#      vrl:  # IMPORTANT: this should be a unique identifier of your logs, e.g.: "AWS-US-Elastic"
+#        source: '.infra_id = "Home-Traffic"'

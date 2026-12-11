@@ -1,0 +1,10 @@
+# General Deduper with cache
+
+type: dedupe
+inputs:
+  - 0_network_traffic_log
+#      - tshark
+cache:
+  num_events: 1000
+fields:
+  match: ["message"]

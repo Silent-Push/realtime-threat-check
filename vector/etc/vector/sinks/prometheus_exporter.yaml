@@ -1,0 +1,6 @@
+# Exposes Vector's internal metrics in Prometheus format on the Docker network only (not published).
+# Read by the dashboard through Express GET /api/metrics, can also be scraped by a Prometheus server
+type: prometheus_exporter
+inputs:
+  - internal_metrics
+address: 0.0.0.0:9598

@@ -1,0 +1,34 @@
+# FIND Domains using Lua script
+
+type: lua
+inputs:
+  - 1_general_deduper
+version: "2"
+search_dirs:
+  - "/usr/local/lib/luarocks/rocks-5.4"
+hooks:
+  init: |-
+    function (emit)
+
+      function find_domain(input)
+        local domain_regex = "%w+%-?%w*%.%w+%-?%w*%.*%w*%-?%w*"
+        return string.gmatch(input, domain_regex)
+      end
+
+    end
+  process: |-
+    function (event, emit)
+
+      original_message = event.log.message
+      for domain in find_domain(event.log.message) do
+        event.log.message = {}
+        event.log.message.infra_id = event.log.infra_id
+        event.log.message.timestamp = os.date()
+        event.log.message.domain = domain
+        event.log.message.original_message = original_message
+        print("original domain message", original_message)
+        print("emiting domain event", domain)
+        emit(event)
+      end
+
+    end

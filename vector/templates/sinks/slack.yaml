@@ -1,0 +1,18 @@
+# A Slack Webhook, the following environment variables need to be added in .env file:
+# - SLACK_WEBHOOK
+#     *IMPORTANT: this template depends on transforms/format_slack.yaml
+
+type: http
+inputs:
+  - format_slack
+method: post
+batch:
+  max_events: 1  # a request per event rather than bulk
+framing:
+  method: newline_delimited  # to avoid generating an array payload like [{"text": "..."}]
+request:
+  headers:
+    Content-Type: application/json
+encoding:
+  codec: json
+uri: ${SLACK_WEBHOOK}

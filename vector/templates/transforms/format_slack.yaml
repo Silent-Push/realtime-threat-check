@@ -1,0 +1,53 @@
+# A Slack Webhook transform that generates a formatted payload
+#     *IMPORTANT: this template is a dependency for sinks/slack.yaml
+# Optional in .env: DASHBOARD_URL, the address people open the dashboard at (e.g. http://192.168.0.10:3003),
+# used by the "Open" button. Defaults to http://localhost:3003
+
+type: remap
+inputs:
+  - 5_threat_check
+source: |
+  # VRL strings are not templates: {{field}} is sent as-is, so values are joined with +
+  hit = string(.message.threatcheck.hit) ?? ""
+  original = string(.message.original_message) ?? encode_json(.message.original_message)
+  link = "${DASHBOARD_URL:-http://localhost:3003}/history/" + encode_percent(hit)
+  . = {
+    "blocks":[
+      {
+        "type":"header",
+        "text":{
+          "type":"plain_text",
+          "text":"Silent Push - Realtime Threat Check"
+        }
+      },
+      {
+        "type":"section",
+        "fields":[
+          {
+            "type":"plain_text",
+            "text": "Hit: " + hit
+          },
+          {
+            "type":"plain_text",
+            "text": truncate(original, 1900)  # Slack limits a text field to 2000 chars
+          }
+        ]
+      },
+      {
+        "type":"divider"
+      },
+      {
+        "type":"actions",
+        "elements":[
+          {
+            "type":"button",
+            "text":{
+              "type":"plain_text",
+              "text":"Open"
+            },
+            "url": link
+          }
+        ]
+      }
+    ]
+  }

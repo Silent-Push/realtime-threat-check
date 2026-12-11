@@ -1,0 +1,8 @@
+# AWS Elastic Container Service or Fargate
+# see: https://vector.dev/docs/reference/configuration/sources/aws_ecs_metrics/
+
+type: aws_ecs_metrics
+endpoint: http://my.awsecs.local/v2
+namespace: awsecs
+scrape_interval_secs: 15
+version: v2

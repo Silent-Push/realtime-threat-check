@@ -1,0 +1,12 @@
+# An Azure Webhook, the following environment variables need to be added in .env file:
+#  - AZURE_CUSTOMER_ID
+#  - AZURE_SHARED_KEY
+# see: https://vector.dev/docs/reference/configuration/sinks/azure_monitor_logs
+
+type: azure_monitor_logs
+inputs:
+  - 5_threat_check
+customer_id: "${AZURE_CUSTOMER_ID}"
+host: ods.opinsights.azure.com
+log_type: Silent_Push_Threat_Check
+shared_key: "${AZURE_SHARED_KEY}"

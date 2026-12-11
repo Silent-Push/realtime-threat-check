@@ -1,0 +1,19 @@
+# OPTIONAL: logs all the Threat Check hits (IP or Domain) to one file per day.
+# Every hit is already stored in the dashboard's SQLite database, enable this only if you need plain files:
+#   cp vector/templates/sinks/6_hits.yaml vector/etc/vector/sinks/ && docker compose up -d --build vector
+# Files are kept in the vector_data volume and are never deleted automatically, clean them up periodically:
+#   docker exec vector find /var/lib/vector/hits -name '*.log' -mtime +30 -delete
+
+type: file
+inputs:
+  - 5_threat_check
+buffer:
+  - type: disk
+    max_size: 1073741824 # 1GiB.
+    when_full: block
+encoding:
+  codec: "csv"
+  csv:
+    fields:
+      - message.threatcheck.hit
+path: /var/lib/vector/hits/%Y-%m-%d.log

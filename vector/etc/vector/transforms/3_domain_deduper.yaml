@@ -1,0 +1,11 @@
+# Domain Deduper with cache
+
+type: dedupe
+inputs:
+  - 2_find_domains
+cache:
+  num_events: 1000
+time_settings:
+  max_age_ms: 86400000  # 1 day
+fields:
+  match: ["message.domain"]

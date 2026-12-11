@@ -1,0 +1,8 @@
+# React app within websocket: show realtime hits + store SQLite
+
+type: websocket
+uri: ws://app:8080
+encoding:
+  codec: json
+inputs:
+  - 5_threat_check

@@ -1,0 +1,15 @@
+# An example of how to collect logs via http request
+# see: https://vector.dev/docs/reference/configuration/sources/http_server
+
+type: http_server
+address: my.webserver.local:80
+auth:
+  - strategy: "basic"
+  - user: "${HTTP_USERNAME}"
+  - password: "${HTTP_PASSWORD}"
+headers:
+  - User-Agent
+method: GET
+path: /logs
+response_code: 200
+strict_path: true

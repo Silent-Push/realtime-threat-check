@@ -1,0 +1,121 @@
+# Silent Push - Threat Check by RBL lookup
+
+type: lua
+inputs:
+  - 4_filter_invalid_ips
+  - 4_filter_invalid_domains
+version: "2"
+search_dirs:
+  - "/usr/local/lib/luarocks/rocks-5.4"
+hooks:
+  init: |-
+    function (emit)
+      local Resolver = require("dns.resolver")
+
+      -- DEBUG_LUA=true in .env prints every lookup (read once here, no cost per event)
+      local debug_lua = os.getenv("DEBUG_LUA") == "true"
+      -- (not called "debug": that would replace Lua's built-in debug library)
+      function log_debug(...)
+        if debug_lua then print(...) end
+      end
+
+      -- errors may echo the query, never let the Threat Check key reach the logs
+      local key = os.getenv("THREATCHECK_KEY") or ""
+      function mask_key(text)
+        text = tostring(text)
+        if key == "" then return text end
+        return (text:gsub(key:gsub("%W", "%%%0"), "<KEY>"))
+      end
+
+      -- DNS servers for the RBL lookups, first match wins:
+      --   1. RBL_RESOLVERS in .env, comma separated (e.g. 1.1.1.1,8.8.4.4)
+      --   2. nameservers in the container's /etc/resolv.conf
+      --   3. 127.0.0.11, Docker's embedded DNS (forwards to the host's DNS)
+      -- (no dollar signs in this Lua code: Vector would try to interpolate them)
+      -- keep in sync with vector/test_dns_lookup.lua
+      local servers = {}
+      for s in string.gmatch(os.getenv("RBL_RESOLVERS") or "", "[^,%s]+") do
+        table.insert(servers, s)
+      end
+      if #servers == 0 then
+        local ok, f = pcall(io.open, "/etc/resolv.conf", "r")
+        if ok and f then
+          for line in f:lines() do
+            local ns = string.match(line, "^%s*nameserver%s+(%S+)")
+            if ns then table.insert(servers, ns) end
+          end
+          f:close()
+        end
+      end
+      if #servers == 0 then servers = {"127.0.0.11"} end
+      print("RBL resolvers: " .. table.concat(servers, ", "))
+
+      resolver = Resolver.new({servers[1]}, 5)
+      for i = 2, #servers do
+        resolver:addServer(servers[i])
+      end
+
+      function reverse_ip(ip)
+        local reversed_ip = ""
+        for m in string.gmatch(ip, "%w+%-?%w*") do
+          reversed_ip = m .. "." .. reversed_ip
+        end
+        return reversed_ip
+      end
+
+      -- Threat Check by RBL
+      function rbl_check(query)
+        local records, err = resolver:resolveRaw(query)
+        local hits = {}
+        if err then print("RBL lookup failed: " .. mask_key(err)) end
+        log_debug("records: ", records)
+        if records then
+          log_debug("records answers", records.answers)
+          for i, record in pairs(records.answers) do
+            log_debug("record: ", record.type, record.content)
+            -- keep every answer, the RBL can return more than one record
+            local hit = {type = record.type}
+            if record.content then
+              hit.content = record.content  -- readable answer, e.g. 127.0.0.x
+            else
+              -- no parsed content: store the raw DNS answer hex-encoded so it stays valid JSON text
+              hit.data = ((record.rawdata or ""):gsub(".", function(c) return string.format("%02x", c:byte()) end))
+            end
+            table.insert(hits, hit)
+          end
+        end
+        return hits
+      end
+    end
+  process: |-
+    function (event, emit)
+      -- print("event", table_to_string(event))
+      -- locals: nothing leaks from one event into the next
+      local hit, query
+      local ip_hits = {}
+      local ip = event.log.message.ip
+      if ip then
+        log_debug("***CHECKING IPv4: "..ip)
+        hit = ip
+        query = reverse_ip(ip).."ip.${THREATCHECK_KEY}.${TYPE}.${RBL_SERVER}"
+        ip_hits = rbl_check(query)
+      end
+      local domain_hits = {}
+      local domain = event.log.message.domain
+      if domain then
+        log_debug("***CHECKING name: "..domain)
+        hit = domain
+        query = domain..".name.${THREATCHECK_KEY}.${TYPE}.${RBL_SERVER}"
+        domain_hits = rbl_check(query)
+      end
+      if next(ip_hits) or next(domain_hits) then
+        log_debug("emitting event", ip_hits, domain_hits)
+        event.log.message.infra_id = event.log.infra_id
+        event.log.message.timestamp = os.date()
+        event.log.message.threatcheck = {}
+        event.log.message.threatcheck.hit = hit
+        event.log.message.threatcheck.ip_hits = ip_hits
+        event.log.message.threatcheck.domain_hits = domain_hits
+        emit(event)
+      end
+    end

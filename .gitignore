@@ -1,0 +1,20 @@
+/vector/.env
+.idea
+/bkps
+/vector/bkps
+/vector/network_traffic_logs/*
+/docs
+.idea
+*.png
+__pycache__
+.doctree
+.html
+.js
+.pickle
+/SilentPushSDK.egg-info/**
+/.coverage
+.DS_Store
+/.env
+/=
+# SQLite db + WAL/SHM side files
+/app/db/*.sqlite3*

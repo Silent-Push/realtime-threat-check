@@ -1,0 +1,21 @@
+# an example of tshark streaming messages to the pipeline
+# see: https://vector.dev/docs/reference/configuration/sources/exec/
+
+type: exec
+mode: streaming
+# make sure the interface 'eth0' is the correct one, you can adapt the filters and so on
+command: [
+  "tshark",
+  "-li eth0",
+  "-T fields",
+  "-e ip.src",
+  "-e tcp.srcport",
+  "-e ip.dst",
+  "-e tcp.dstport",
+  "-e dns.qry.name",
+  "-e dns.resp.name",
+  "-e http.host",
+  "-e data",
+  "-f \"not arp and not ip multicast and not broadcast and not port 22 and not stp\"",
+  "-Y", "!(dns.qry.name contains \"threatcheck.silentpush.com\")"
+]

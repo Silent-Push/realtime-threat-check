@@ -1,0 +1,16 @@
+# an example of how to collect kubernetes containers logs
+# Kubernetes version >= 1.19 is required.
+# This source requires read access to the /var/log/pods directory.
+# When run in a Kubernetes cluster this can be provided with a hostPath volume.
+# see: https://vector.dev/docs/reference/configuration/sources/kubernetes_logs
+
+type: kubernetes_logs
+auto_partial_merge: true
+exclude_paths_glob_patterns:
+  - "**/exclude/**"
+extra_field_selector: metadata.name!=pod-name-to-exclude
+extra_label_selector: my_custom_label!=my_value
+extra_namespace_label_selector: my_custom_label!=my_value
+include_paths_glob_patterns:
+  - "**/include/**"
+oldest_first: true

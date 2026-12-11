@@ -1,0 +1,12 @@
+# A Splunk Webhook, the following environment variables need to be added in .env file:
+#  - SPLUNK_TOKEN
+#  - SPLUNK_INDEX
+# see: https://vector.dev/docs/reference/configuration/sinks/elasticsearch
+
+type: splunk_hec_logs
+inputs:
+  - 5_threat_check
+# make sure to change the value below
+endpoint: https://http-inputs-hec.splunkcloud.com
+default_token: "${SPLUNK_TOKEN}"
+index: "${SPLUNK_INDEX}"

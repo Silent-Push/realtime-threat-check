@@ -1,0 +1,34 @@
+# A Microsoft Teams Workflows webhook transform that generates an Adaptive Card payload
+#     *IMPORTANT: this template is a dependency for sinks/msteams.yaml
+# (the old Office 365 connector "MessageCard" format stopped working when the connectors were retired in May 2026)
+# Optional in .env: DASHBOARD_URL, the address people open the dashboard at (e.g. http://192.168.0.10:3003),
+# used by the "Open" button. Defaults to http://localhost:3003
+
+type: remap
+inputs:
+  - 5_threat_check
+source: |
+  # VRL strings are not templates: {{field}} is sent as-is, so values are joined with +
+  hit = string(.message.threatcheck.hit) ?? ""
+  original = string(.message.original_message) ?? encode_json(.message.original_message)
+  link = "${DASHBOARD_URL:-http://localhost:3003}/history/" + encode_percent(hit)
+  # no "schema" key with a dollar sign here: Vector would try to interpolate it (it's optional)
+  . = {
+    "type": "message",
+    "attachments": [{
+      "contentType": "application/vnd.microsoft.card.adaptive",
+      "contentUrl": null,
+      "content": {
+        "type": "AdaptiveCard",
+        "version": "1.4",
+        "body": [
+          {"type": "TextBlock", "text": "Silent Push - Realtime Threat Check", "weight": "Bolder", "size": "Medium"},
+          {"type": "TextBlock", "text": "Hit: " + hit, "wrap": true},
+          {"type": "TextBlock", "text": original, "wrap": true, "fontType": "Monospace"}
+        ],
+        "actions": [
+          {"type": "Action.OpenUrl", "title": "Open", "url": link}
+        ]
+      }
+    }]
+  }

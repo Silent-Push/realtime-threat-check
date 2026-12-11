@@ -1,0 +1,37 @@
+# An AWS Webhook, the following environment variables need to be added in .env file:
+#  - AWS_ACCESS_KEY_ID
+#  - AWS_SECRET_ACCESS_KEY
+# see: https://vector.dev/docs/reference/configuration/sinks/aws_cloudwatch_logs/
+
+# possible values for type:
+# - aws_cloudwatch_logs
+# - aws_cloudwatch_metrics
+# - aws_kinesis_firehose
+# - aws_kinesis_streams
+# - aws_s3
+# - aws_sns
+# - aws_sqs
+type: aws_cloudwatch_logs
+inputs:
+  - 5_threat_check
+auth:
+  - access_key_id: "${AWS_ACCESS_KEY_ID}"
+  - secret_access_key: "${AWS_SECRET_ACCESS_KEY}"
+# make sure to change these values
+endpoint: http://my.awslogs.local:5000/path/to/service
+region: us-east-1
+
+# AWS Cloudwatch Logs only, see: https://vector.dev/docs/reference/configuration/sinks/aws_cloudwatch_logs/
+#create_missing_group: true
+#create_missing_stream: true
+#group_name: group-name
+#stream_name: my-stream
+
+# AWS Cloudwatch Metrics only, see: https://vector.dev/docs/reference/configuration/sinks/aws_cloudwatch_metrics/
+#default_namespace: service
+
+# AWS S3 only, see: https://vector.dev/docs/reference/configuration/sinks/aws_s3/
+#bucket: my-bucket
+
+# AWS Simple Notification Service and Simple Queue Service only, see: https://vector.dev/docs/reference/configuration/sinks/aws_sns/
+#queue_url: https://sqs.us-east-2.amazonaws.com/123456789012/MyQueue

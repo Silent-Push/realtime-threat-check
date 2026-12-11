@@ -1,0 +1,12 @@
+# A general Webhook, generates a request payload like '{"data":"200.200.200.1"}'
+# use it as a starting point if none of the provided webhooks here don't satisfy your case scenario
+# see: https://vector.dev/docs/reference/configuration/sinks/http/
+
+type: http
+inputs:
+  - 5_threat_check
+method: post
+# make sure to change the values below
+payload_prefix: '{"data":'
+payload_suffix: "}"
+uri: https://my.firewall.local:9000/endpoint

@@ -1,0 +1,19 @@
+# A Microsoft Teams Workflows webhook, the following environment variables need to be added in .env file:
+# - MICROSOFT_TEAMS_WEBHOOK: the URL from a Teams Workflow with the trigger "When a Teams webhook request is received"
+#   (old Office 365 connector webhook URLs stopped working in May 2026). The URL contains a signature: keep it secret
+#     *IMPORTANT: this template depends on transforms/format_msteams.yaml
+
+type: http
+inputs:
+  - format_msteams
+method: post
+batch:
+  max_events: 1  # a request per event rather than bulk
+framing:
+  method: newline_delimited  # to avoid generating an array payload like [{"text": "..."}]
+request:
+  headers:
+    Content-Type: application/json
+encoding:
+  codec: json
+uri: ${MICROSOFT_TEAMS_WEBHOOK}

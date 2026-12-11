@@ -1,0 +1,57 @@
+services:
+  vector:
+    container_name: "vector"
+    hostname: "vector"
+    build:
+      context: "./vector"
+    command: "--config-dir /etc/vector"
+    env_file:
+      - "./.env"
+    environment:
+      # Vector 0.57+ no longer expands ${VAR} in config files unless this is set,
+      # the pipeline needs it for THREATCHECK_KEY, TYPE, RBL_SERVER (and webhook sinks)
+      VECTOR_DANGEROUSLY_ALLOW_ENV_VAR_INTERPOLATION: "true"
+    depends_on: ["app"]
+    volumes:
+      - "./vector/etc/vector/sources/:/etc/vector/sources/"
+      - "./vector/etc/vector/transforms/:/etc/vector/transforms/"
+      - "./vector/etc/vector/sinks/:/etc/vector/sinks/"
+      - "./vector/network_traffic_logs/:/network_traffic_logs/"
+      # Vector state: read checkpoints + hits survive rebuilds (`docker compose down -v` deletes it)
+      - "vector_data:/var/lib/vector"
+    networks:
+      spmonitor:
+  app:
+    container_name: "App"
+    hostname: "app"
+    build:
+      context: "./app"
+      args:
+        VITE_SILENTPUSH_BASE_URL: "${VITE_SILENTPUSH_BASE_URL}"
+        VITE_REACT_APP_ENV: "${VITE_REACT_APP_ENV:-development}"
+    env_file:
+      - "./.env"
+    volumes:
+      - "./app/db/:/src/db/"
+    develop:
+      watch:
+        - action: sync+restart
+          path: ./app/Server.cjs
+          target: /src/Server.cjs
+        - action: sync+restart
+          path: ./app/server
+          target: /src/server
+        - action: rebuild  # React changes: rebuild the image (or run `npm run dev` on the host, see vite.config.js)
+          path: ./app/src
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:3003:3003"  # dashboard + API + live events
+    networks:
+      spmonitor:
+
+networks:
+  spmonitor:
+    name: spmonitor
+    driver: bridge
+
+volumes:
+  vector_data:

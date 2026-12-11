@@ -1,0 +1,3 @@
+# Vector's own metrics (events received/sent per component), feeds the dashboard counters
+type: internal_metrics
+scrape_interval_secs: 2

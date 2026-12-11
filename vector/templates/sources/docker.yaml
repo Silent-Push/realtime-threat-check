@@ -1,0 +1,10 @@
+# an example of how to collect docker containers logs
+# This source requires permissions to run docker. Please ensure the running user is part of the docker group.
+# see: https://vector.dev/docs/reference/configuration/sources/docker_logs/
+
+type: docker_logs
+auto_partial_merge: true
+docker_host: http://my.docker.local:2375
+exclude_containers:
+  - exclude_
+retry_backoff_secs: 60

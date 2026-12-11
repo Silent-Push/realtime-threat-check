@@ -1,0 +1,8 @@
+# Discard invalid Domains by TLD known suffixes
+
+type: filter
+inputs:
+  - 3_domain_deduper
+condition:
+  type: vrl
+  source: 'parse_etld!(.message.domain).known_suffix'

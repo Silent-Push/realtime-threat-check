@@ -1,0 +1,16 @@
+#                           SILENT PUSH - Vector.dev Threat Check pipeline
+#
+#                                                 --> [2_find_domains] --> [3_domain_deduper] --> [4_filter_invalid_domains] -->                  --> [6_hits] (optional, see templates/sinks)
+# [0_network_traffic_log] --> [1_general_deduper] --> [2_find_ips    ] --> [3_ip_deduper    ] --> [4_filter_invalid_ips]     --> [5_threat_check] --> [6_app]
+#
+# ./sources/*, ./transforms/* and ./sinks/* files are numbered to
+# help to understand the order of the pipeline, like: 0_network_traffic_log, 1_general_deduper, ...
+
+# state (file checkpoints, disk buffers, hits) lives in the vector_data Docker volume
+data_dir: "/var/lib/vector"
+
+# gRPC API since 0.55 (used by `vector top` and GET /health), dashboard metrics come from
+# sources/internal_metrics.yaml + sinks/prometheus_exporter.yaml
+api:
+  enabled: true
+  address: 0.0.0.0:8686  # not published, only reachable from the Docker network
