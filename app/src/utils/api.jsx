@@ -1,3 +1,5 @@
+// API Client - endpoints
+
 import Logger from "./logger.jsx";
 
 // same origin as the dashboard: Express serves both, the session cookie is sent automatically

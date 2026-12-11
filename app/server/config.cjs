@@ -1,4 +1,5 @@
 // Environment configuration, validated once at startup (a bad .env stops the app here)
+
 const APP_PORT = 3003;                 // dashboard + API + live events (the only published port)
 const INGEST_PORT = 8080;              // Vector -> app, Docker internal network only
 const VECTOR_METRICS = process.env.VECTOR_METRICS || "http://vector:9598/metrics"; // Prometheus exporter, internal only

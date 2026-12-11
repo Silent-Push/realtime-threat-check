@@ -1,5 +1,5 @@
-// Entry point: wires the pieces in ./server together and starts listening.
-// config.cjs is loaded first (via the requires below) and exits on a bad .env
+// App Dashboard - main script
+
 const http = require("node:http");
 const path = require("node:path");
 const express = require("express");

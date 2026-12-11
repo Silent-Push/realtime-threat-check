@@ -1,4 +1,5 @@
 // Sessions + auth: HTTP Basic Auth once, then an HttpOnly session cookie
+
 const crypto = require("node:crypto");
 const {DASHBOARD_PASSWORD, SESSION_COOKIE, SESSION_TTL_MS} = require("./config.cjs");
 

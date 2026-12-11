@@ -1,4 +1,5 @@
 // History API: /api/history*
+
 const express = require("express");
 const {MAX_LIMIT} = require("./config.cjs");
 const {db} = require("./db.cjs");

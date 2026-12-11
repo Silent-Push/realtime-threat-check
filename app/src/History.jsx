@@ -1,3 +1,5 @@
+// The database Events history
+
 import {useEffect, useState} from "react";
 import Logger from "./utils/logger.jsx";
 import {getEvents, getPagination, getSearchPagination, searchEvent} from "./utils/api.jsx";

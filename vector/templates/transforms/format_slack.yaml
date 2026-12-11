@@ -1,3 +1,8 @@
+# NEEDS VECTOR_DANGEROUSLY_ALLOW_ENV_VAR_INTERPOLATION=true in .env: it reads its settings from env vars
+# (dollar-brace placeholders below). Risk: Vector pastes those values into its config as raw text, so whoever
+# can change them can inject config. Keep .env private. Without the setting the placeholders aren't replaced.
+# (no dollar signs in comments: Vector replaces them too, even here)
+#
 # A Slack Webhook transform that generates a formatted payload
 #     *IMPORTANT: this template is a dependency for sinks/slack.yaml
 # Optional in .env: DASHBOARD_URL, the address people open the dashboard at (e.g. http://192.168.0.10:3003),

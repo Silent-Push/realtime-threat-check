@@ -1,3 +1,5 @@
+// Indicators Extracted card
+
 import {useRef, useState} from "react";
 import getVectorMetrics from "../utils/vector.jsx";
 import {useEffect} from "react";

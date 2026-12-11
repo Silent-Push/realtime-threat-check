@@ -1,3 +1,5 @@
+// App main view
+
 import {Link, Outlet, useLocation} from "react-router-dom";
 import logo from "./assets/logo_small.svg";
 

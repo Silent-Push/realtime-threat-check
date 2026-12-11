@@ -1,3 +1,8 @@
+# NEEDS VECTOR_DANGEROUSLY_ALLOW_ENV_VAR_INTERPOLATION=true in .env: it reads its settings from env vars
+# (dollar-brace placeholders below). Risk: Vector pastes those values into its config as raw text, so whoever
+# can change them can inject config. Keep .env private. Without the setting the placeholders aren't replaced.
+# (no dollar signs in comments: Vector replaces them too, even here)
+#
 # A Microsoft Teams Workflows webhook transform that generates an Adaptive Card payload
 #     *IMPORTANT: this template is a dependency for sinks/msteams.yaml
 # (the old Office 365 connector "MessageCard" format stopped working when the connectors were retired in May 2026)

@@ -37,12 +37,11 @@ cd realtime-threat-check
     ```ini
       # .env
       THREATCHECK_KEY=YOUR-THREAT-CHECK-KEY
-      # password for the dashboard login, at least 12 characters (the app refuses to start without it)
+      # password for the dashboard login, at least 12 characters
       DASHBOARD_PASSWORD=CHOOSE-A-LONG-PASSWORD
-      # where the dashboard listens: 127.0.0.1 = this machine only (default)
+      # where the dashboard listens, use the server IP if access from your network needed
       BIND_ADDR=127.0.0.1
-      # optional: DNS servers for the RBL lookups, comma separated
-      # (empty = the host's DNS, 1.1.1.1,8.8.4.4 = the old public resolvers)
+      # optional: DNS servers for the RBL lookups, comma separated (empty = the host's DNS)
       RBL_RESOLVERS=
       # optional: days of hit history kept in the dashboard (0 = keep forever, default 90)
       HISTORY_RETENTION_DAYS=90
@@ -135,9 +134,12 @@ cp vector/templates/sinks/elasticsearch.yaml vector/etc/vector/sinks/
 3. Open the .env file, uncomment and change the following environment variables:
    1. ELASTICSEARCH_USERNAME
    2. ELASTICSEARCH_PASSWORD
-4. Rebuild the containers:
+   3. VECTOR_DANGEROUSLY_ALLOW_ENV_VAR_INTERPOLATION=true: templates read their settings as `${VAR}`,
+      which Vector only replaces with this set. Vector pastes those values into its config as raw text,
+      so keep `.env` private (the core pipeline doesn't need it, that's why it is off by default)
+4. Rebuild Vector (the pipeline files are copied into its image):
 ```shell
-docker compose up -d
+docker compose up -d --build vector
 ```
 
 ## Support

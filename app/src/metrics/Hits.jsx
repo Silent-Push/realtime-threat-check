@@ -1,3 +1,5 @@
+// Hits - renders a "Threats Found" card
+
 import {useRef, useState} from "react";
 import getVectorMetrics from "../utils/vector.jsx";
 import {useEffect} from "react";
@@ -12,7 +14,7 @@ const Hits = () => {
 
     const pollHitsMetrics = async () => {
         const metrics = await getVectorMetrics();
-        // events leaving the threat check = hits found (6_hits lags behind because of its disk buffer)
+        // events leaving the threat check = hits found
         const value = metrics?.["5_threat_check"]?.sent ?? 0;
         const unchanged = value === prevHitsRef.current;
         prevHitsRef.current = value;

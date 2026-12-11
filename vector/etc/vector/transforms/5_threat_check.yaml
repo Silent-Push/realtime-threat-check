@@ -19,8 +19,24 @@ hooks:
         if debug_lua then print(...) end
       end
 
+      -- Threat Check settings, read from .env at runtime: the core pipeline needs no env var
+      -- interpolation in its config (VECTOR_DANGEROUSLY_ALLOW_ENV_VAR_INTERPOLATION can stay off)
+      local function env(name, default)
+        local value = os.getenv(name)
+        if value == nil or value == "" then return default end
+        return value
+      end
+      local key = env("THREATCHECK_KEY", "")
+      local rbl_type = env("TYPE", "iofa")
+      local rbl_server = env("RBL_SERVER", "rbl.threatcheck.silentpush.com")
+      -- globals: the process hook reads them
+      rbl_enabled = key ~= ""
+      rbl_suffix = key .. "." .. rbl_type .. "." .. rbl_server
+      if not rbl_enabled then
+        print("THREATCHECK_KEY is not set in .env: RBL lookups are skipped")
+      end
+
       -- errors may echo the query, never let the Threat Check key reach the logs
-      local key = os.getenv("THREATCHECK_KEY") or ""
       function mask_key(text)
         text = tostring(text)
         if key == "" then return text end
@@ -31,7 +47,7 @@ hooks:
       --   1. RBL_RESOLVERS in .env, comma separated (e.g. 1.1.1.1,8.8.4.4)
       --   2. nameservers in the container's /etc/resolv.conf
       --   3. 127.0.0.11, Docker's embedded DNS (forwards to the host's DNS)
-      -- (no dollar signs in this Lua code: Vector would try to interpolate them)
+      -- (no dollar signs in this Lua code: if interpolation is turned on, Vector would try to replace them)
       -- keep in sync with vector/test_dns_lookup.lua
       local servers = {}
       for s in string.gmatch(os.getenv("RBL_RESOLVERS") or "", "[^,%s]+") do
@@ -90,6 +106,7 @@ hooks:
   process: |-
     function (event, emit)
       -- print("event", table_to_string(event))
+      if not rbl_enabled then return end
       -- locals: nothing leaks from one event into the next
       local hit, query
       local ip_hits = {}
@@ -97,7 +114,7 @@ hooks:
       if ip then
         log_debug("***CHECKING IPv4: "..ip)
         hit = ip
-        query = reverse_ip(ip).."ip.${THREATCHECK_KEY}.${TYPE}.${RBL_SERVER}"
+        query = reverse_ip(ip) .. "ip." .. rbl_suffix
         ip_hits = rbl_check(query)
       end
       local domain_hits = {}
@@ -105,7 +122,7 @@ hooks:
       if domain then
         log_debug("***CHECKING name: "..domain)
         hit = domain
-        query = domain..".name.${THREATCHECK_KEY}.${TYPE}.${RBL_SERVER}"
+        query = domain .. ".name." .. rbl_suffix
         domain_hits = rbl_check(query)
       end
       if next(ip_hits) or next(domain_hits) then

@@ -1,7 +1,7 @@
 #                           SILENT PUSH - Vector.dev Threat Check pipeline
 #
 #                                                 --> [2_find_domains] --> [3_domain_deduper] --> [4_filter_invalid_domains] -->                  --> [6_hits] (optional, see templates/sinks)
-# [0_network_traffic_log] --> [1_general_deduper] --> [2_find_ips    ] --> [3_ip_deduper    ] --> [4_filter_invalid_ips]     --> [5_threat_check] --> [6_app]
+# [0_network_traffic_log] --> [1_general_deduper] --> [2_find_ips    ] --> [3_ip_deduper    ] --> [4_filter_invalid_ips]     --> [5_threat_check] --> [6_app] (React dashboard)
 #
 # ./sources/*, ./transforms/* and ./sinks/* files are numbered to
 # help to understand the order of the pipeline, like: 0_network_traffic_log, 1_general_deduper, ...

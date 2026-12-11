@@ -1,6 +1,7 @@
 // Two websocket servers with different trust levels, kept apart on purpose:
 //  - live:   browser <- app, shares the dashboard port, session checked on upgrade
 //  - ingest: Vector -> app, port 8080 on the Docker network only, never published
+
 const {WebSocketServer, WebSocket} = require("ws");
 const {INGEST_PORT} = require("./config.cjs");
 const {hasValidSession} = require("./session.cjs");

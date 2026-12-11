@@ -1,5 +1,6 @@
 // Vector pipeline metrics: Vector's Prometheus exporter (Docker network only) parsed into
 // {component_id: {kind, type, received, sent}}, served as GET /api/metrics
+
 const express = require("express");
 const {VECTOR_METRICS} = require("./config.cjs");
 

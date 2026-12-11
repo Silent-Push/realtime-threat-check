@@ -1,3 +1,5 @@
+// the Pipeline view
+
 import {useEffect, useState} from "react";
 import getVectorMetrics from "./utils/vector.jsx";
 

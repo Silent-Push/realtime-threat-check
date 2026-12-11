@@ -1,3 +1,5 @@
+// Logs ingested card
+
 import {useRef, useState} from "react";
 import getVectorMetrics from "../utils/vector.jsx";
 import {useEffect} from "react";
@@ -59,7 +61,6 @@ const LogsIngested = () => {
         <div className="metric-card" id="logsCard" title="Raw network logs ingested from syslog source">
             <div className="metric-label">Logs Ingested</div>
             <div className="metric-value" id="logsIngested">{logsIngested}</div>
-            {/*<div className="metric-details" id="logsDetails">Syslog entries processed</div>*/}
         </div>
     );
 }

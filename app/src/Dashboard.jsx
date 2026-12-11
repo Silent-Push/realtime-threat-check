@@ -1,3 +1,5 @@
+// Dashboard view
+
 import LogsIngested from "./metrics/LogsIngested.jsx";
 import IndicatorsExtracted from "./metrics/IndicatorsExtracted.jsx";
 import Hits from "./metrics/Hits.jsx";

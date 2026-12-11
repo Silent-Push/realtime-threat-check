@@ -1,3 +1,5 @@
+// A single row in the Events table
+
 import EventCard from "./EventCard.jsx";
 import {useState} from "react";
 

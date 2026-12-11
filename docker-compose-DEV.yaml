@@ -7,10 +7,6 @@ services:
     command: "--config-dir /etc/vector"
     env_file:
       - "./.env"
-    environment:
-      # Vector 0.57+ no longer expands ${VAR} in config files unless this is set,
-      # the pipeline needs it for THREATCHECK_KEY, TYPE, RBL_SERVER (and webhook sinks)
-      VECTOR_DANGEROUSLY_ALLOW_ENV_VAR_INTERPOLATION: "true"
     depends_on: ["app"]
     volumes:
       - "./vector/etc/vector/sources/:/etc/vector/sources/"

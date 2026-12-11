@@ -1,3 +1,8 @@
+# NEEDS VECTOR_DANGEROUSLY_ALLOW_ENV_VAR_INTERPOLATION=true in .env: it reads its settings from env vars
+# (dollar-brace placeholders below). Risk: Vector pastes those values into its config as raw text, so whoever
+# can change them can inject config. Keep .env private. Without the setting the placeholders aren't replaced.
+# (no dollar signs in comments: Vector replaces them too, even here)
+#
 # A Microsoft Teams Workflows webhook, the following environment variables need to be added in .env file:
 # - MICROSOFT_TEAMS_WEBHOOK: the URL from a Teams Workflow with the trigger "When a Teams webhook request is received"
 #   (old Office 365 connector webhook URLs stopped working in May 2026). The URL contains a signature: keep it secret

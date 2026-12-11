@@ -1,3 +1,5 @@
+// The Events Table view
+
 import {useEffect, useContext, useState} from "react";
 import Logger from "./utils/logger.jsx";
 import {WebsocketContext} from "./Websocket.jsx";
